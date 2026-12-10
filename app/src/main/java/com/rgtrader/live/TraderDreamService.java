@@ -2,7 +2,7 @@ package com.rgtrader.live;
 
 import android.Manifest;
 import android.animation.ObjectAnimator;
-import android.app.DreamService;
+import android.service.dreams.DreamService;
 import android.content.ComponentName;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
