@@ -165,7 +165,7 @@ public class TraderDreamService extends DreamService {
                 title.setText("Aguardando música");
                 artist.setText("Nenhum player ativo detectado");
                 status.setText("Ative o acesso às notificações para reconhecer o player");
-                if (spin != null) spin.pause();
+                setDiscPlaying(false);
                 return;
             }
             if (activeController == null || !activeController.getSessionToken().equals(chosen.getSessionToken())) {
@@ -174,16 +174,15 @@ public class TraderDreamService extends DreamService {
                 mediaCallback=new MediaController.Callback() {
                     @Override public void onMetadataChanged(MediaMetadata metadata) { showMetadata(metadata); }
                     @Override public void onPlaybackStateChanged(android.media.session.PlaybackState state) {
-                        if (state != null && state.getState()==android.media.session.PlaybackState.STATE_PLAYING) spin.resume();
-                        else spin.pause();
+                        setDiscPlaying(state != null && state.getState()==android.media.session.PlaybackState.STATE_PLAYING);
                     }
                 };
                 activeController.registerCallback(mediaCallback);
             }
             showMetadata(chosen.getMetadata());
             boolean playing=chosen.getPlaybackState()!=null && chosen.getPlaybackState().getState()==android.media.session.PlaybackState.STATE_PLAYING;
-            if (playing) { spin.resume(); status.setText("TOCANDO AGORA  •  RG MUSIC VISUALIZER"); }
-            else { spin.pause(); status.setText("PLAYER CONECTADO  •  PAUSADO"); }
+            if (playing) { setDiscPlaying(true); status.setText("TOCANDO AGORA  •  RG MUSIC VISUALIZER"); }
+            else { setDiscPlaying(false); status.setText("PLAYER CONECTADO  •  PAUSADO"); }
         } catch (SecurityException e) {
             status.setText("Libere o acesso às notificações do RG Trader");
         } catch (Exception ignored) { }
@@ -201,6 +200,16 @@ public class TraderDreamService extends DreamService {
             cover.setImageBitmap(art);
             if (currentArtwork != null && currentArtwork != art && !currentArtwork.isRecycled()) currentArtwork.recycle();
             currentArtwork=art;
+        }
+    }
+
+    private void setDiscPlaying(boolean playing) {
+        if (spin == null) return;
+        if (playing) {
+            if (!spin.isStarted()) spin.start();
+            else if (spin.isPaused()) spin.resume();
+        } else if (spin.isStarted() && !spin.isPaused()) {
+            spin.pause();
         }
     }
 
