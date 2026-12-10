@@ -13,7 +13,6 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.media.AudioFormat;
 import android.media.MediaMetadata;
-import android.media.AudioSessionIdGenerator;
 import android.media.audiofx.Visualizer;
 import android.media.session.MediaController;
 import android.media.session.MediaSessionManager;
