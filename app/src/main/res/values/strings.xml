@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">RG Trader Live</string>
+    <string name="wallpaper_name">RG Trader — Candles Animados</string>
+    <string name="wallpaper_description">Gráfico de candles animado RG Trader para a tela inicial.</string>
+</resources>
