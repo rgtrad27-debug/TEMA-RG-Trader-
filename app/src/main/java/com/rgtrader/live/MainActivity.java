@@ -2,6 +2,7 @@ package com.rgtrader.live;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.WallpaperManager;
 import android.content.ComponentName;
 import android.content.Intent;
@@ -70,10 +71,21 @@ public class MainActivity extends Activity {
         b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(primary?green:Color.rgb(28,43,58))); return b;
     }
     private void configureMusicAccess() {
-        try { startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); }
-        catch(Exception e) { toast("Ative o acesso às notificações do RG Trader nas configurações."); }
-        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED)
-            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 71);
+        new AlertDialog.Builder(this)
+            .setTitle("Acesso ao player e ao áudio")
+            .setMessage("Para mostrar a música atual, o artista e a capa do álbum, o RG Trader precisa que você autorize o acesso às sessões de mídia nas configurações do Android. O aplicativo usa essas informações somente para o protetor de tela musical. Para tentar desenhar o espectro, também será solicitada a permissão de áudio. Você pode negar qualquer permissão; nesse caso, o recurso correspondente ficará indisponível.")
+            .setNegativeButton("Agora não", (dialog, which) -> dialog.dismiss())
+            .setPositiveButton("Continuar", (dialog, which) -> {
+                if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 71);
+                }
+                try {
+                    startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+                } catch(Exception e) {
+                    toast("Abra Configurações > Acesso a notificações e autorize o RG Trader.");
+                }
+            })
+            .show();
     }
     private void applyStaticWallpaper() {
         try (InputStream in = getAssets().open("RG_Trader_Wallpaper_1080x2400.png")) {
